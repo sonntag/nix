@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {
+  den.aspects.codebase-memory-mcp.homeManager = {
     pkgs,
     lib,
     ...
