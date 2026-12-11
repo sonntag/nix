@@ -81,6 +81,19 @@
 
           # Disable welcome message
           set fish_greeting
+
+          # Re-source config.fish when a home-manager switch changes it, so
+          # open shells pick up new aliases, functions and store paths.
+          set -g __hm_fish_config (path resolve ~/.config/fish/config.fish)
+          function __hm_reload_fish_config --on-event fish_prompt
+            set -l current (path resolve ~/.config/fish/config.fish)
+            if test "$current" != "$__hm_fish_config"
+              set -g __hm_fish_config $current
+              # config.fish only runs once per shell unless this guard is cleared.
+              set -e __fish_home_manager_config_sourced
+              source ~/.config/fish/config.fish
+            end
+          end
         '';
     };
   };
