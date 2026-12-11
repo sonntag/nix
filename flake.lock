@@ -166,6 +166,22 @@
         "url": "https://install.determinate.systems/determinate-nixd/tag/v3.25.0/x86_64-linux"
       }
     },
+    "ent": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796974994,
+        "narHash": "sha256-80xSErttGrD0Jts5ALYpv+TWP8X+Y3Yepfs9q3vtJ2Y=",
+        "ref": "refs/heads/main",
+        "rev": "2b38ab61dd7b6cb44c44427d47c6c98d448e36e9",
+        "revCount": 3,
+        "type": "git",
+        "url": "ssh://git@github.com/sonntag/git-ent-cli"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/sonntag/git-ent-cli"
+      }
+    },
     "flake-aspects": {
       "locked": {
         "lastModified": 1788209328,
@@ -743,6 +759,7 @@
         "den": "den",
         "den-diagram": "den-diagram",
         "determinate": "determinate",
+        "ent": "ent",
         "flake-aspects": "flake-aspects",
         "flake-parts": "flake-parts_2",
         "helix": "helix",

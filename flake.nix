@@ -76,6 +76,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Not a flake: plain Nix built with our nixpkgs.
+    ent = {
+      url = "git+ssh://git@github.com/sonntag/git-ent-cli";
+      flake = false;
+    };
+
     # Run Ansible playbooks defined in Nix, for imperative configuration
     # that doesn't fit the declarative nix-darwin/home-manager model.
     nixible.url = "gitlab:TECHNOFAB/nixible?dir=lib";
