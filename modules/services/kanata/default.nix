@@ -10,6 +10,8 @@
     legacyAppDst = "/Applications/Kanata.app";
     kanataLauncher = "${appDst}/Contents/MacOS/Kanata";
     setupAgentLabel = "${appBundleId}.setup";
+    daemonLabel = "org.nixos.kanata";
+    driverDaemonLabel = "org.nixos.karabiner-vhiddaemon";
     configDir = "/Library/Application Support/Kanata";
     configDst = "${configDir}/kanata.kbd";
     karabinerManager = "/Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager";
@@ -138,6 +140,60 @@
       '';
     };
 
+    # launchd stores a lightweight code requirement (LWCR) for a daemon's
+    # program when the job is bootstrapped. Activation signs the writable copy
+    # of Kanata.app, which changes the program's cdhash and leaves the stored
+    # requirement stale: launchd marks the job "needs LWCR update" and then
+    # fails every spawn with EX_CONFIG (78). `launchctl kickstart` reuses the
+    # stale requirement, so the job has to be booted out and bootstrapped again
+    # to pick up the new signature.
+    reloadDaemons = pkgs.writeShellApplication {
+      name = "kanata-reload";
+      text = ''
+        if [ "$(/usr/bin/id -u)" -ne 0 ]; then
+          echo "error: run this command with sudo" >&2
+          exit 1
+        fi
+
+        reloadDaemon() {
+          label="$1"
+          plist="/Library/LaunchDaemons/$label.plist"
+
+          if [ ! -f "$plist" ]; then
+            echo "kanata: $plist is missing; skipping $label" >&2
+            return 1
+          fi
+
+          /bin/launchctl bootout "system/$label" 2>/dev/null || true
+
+          attempt=0
+          while /bin/launchctl print "system/$label" >/dev/null 2>&1; do
+            attempt=$((attempt + 1))
+            if [ "$attempt" -ge 50 ]; then
+              echo "kanata: $label stayed loaded; restarting it in place" >&2
+              /bin/launchctl kickstart -k "system/$label" || true
+              return 1
+            fi
+            /bin/sleep 0.1
+          done
+
+          if ! /bin/launchctl bootstrap system "$plist"; then
+            echo "kanata: could not bootstrap $label" >&2
+            return 1
+          fi
+
+          echo "kanata: reloaded $label"
+        }
+
+        exitStatus=0
+        if [ "''${1-}" = "--with-driver" ]; then
+          reloadDaemon ${driverDaemonLabel} || exitStatus=1
+        fi
+        reloadDaemon ${daemonLabel} || exitStatus=1
+        exit "$exitStatus"
+      '';
+    };
+
     kanataStatus = pkgs.writeShellApplication {
       name = "kanata-status";
       text = ''
@@ -173,18 +229,35 @@
             echo "Kanata.app: not installed"
           fi
 
-          if /bin/launchctl print system/org.nixos.kanata >/dev/null 2>&1; then
-            echo "Kanata daemon: loaded"
-          else
-            echo "Kanata daemon: not loaded"
-          fi
+          reportDaemon() {
+            label="$1"
+            name="$2"
 
-          if /bin/launchctl print system/org.nixos.karabiner-vhiddaemon \
-            >/dev/null 2>&1; then
-            echo "DriverKit daemon: loaded"
-          else
-            echo "DriverKit daemon: not loaded"
-          fi
+            if ! info=$(/bin/launchctl print "system/$label" 2>/dev/null); then
+              echo "$name: not loaded"
+              return 0
+            fi
+
+            jobState=$(
+              printf '%s\n' "$info" |
+                /usr/bin/awk -F' = ' '/^\tjob state = / { print $2; exit }'
+            )
+            lastExit=$(
+              printf '%s\n' "$info" |
+                /usr/bin/awk -F' = ' '/^\tlast exit code = / { print $2; exit }'
+            )
+            echo "$name: loaded (job state ''${jobState:-unknown}, last exit ''${lastExit:-unknown})"
+
+            if printf '%s\n' "$info" |
+              /usr/bin/grep -Fq 'needs LWCR update'; then
+              echo "  WARNING: launchd holds a stale code requirement for $label."
+              echo "  The signed program changed after the job was bootstrapped, so"
+              echo "  every spawn fails with EX_CONFIG. Run 'reload-kanata' to fix it."
+            fi
+          }
+
+          reportDaemon ${daemonLabel} "Kanata daemon"
+          reportDaemon ${driverDaemonLabel} "DriverKit daemon"
 
           setupAgent="gui/$(/usr/bin/id -u)/${setupAgentLabel}"
           if /bin/launchctl print "$setupAgent" >/dev/null 2>&1; then
@@ -217,13 +290,15 @@
       pkgs.kanata
       appBundle
       createSigningIdentity
+      reloadDaemons
       kanataStatus
       kanataLogs
     ];
 
     environment.shellAliases = {
-      kickstart-kanata = "sudo launchctl kickstart -k system/org.nixos.kanata";
-      kill-kanata = "sudo launchctl stop system/org.nixos.kanata";
+      kickstart-kanata = "sudo launchctl kickstart -k system/${daemonLabel}";
+      kill-kanata = "sudo launchctl stop system/${daemonLabel}";
+      reload-kanata = "sudo kanata-reload";
       open-kanata-setup = "open ${lib.escapeShellArg appDst}";
     };
 
@@ -383,17 +458,16 @@
       /usr/bin/touch /var/run/kanata-restart-needed
     '';
 
+    # Reload rather than kickstart: signing the app bundle changes the daemon
+    # program's cdhash, and launchd only re-reads the program's code
+    # requirement when the job is bootstrapped again.
     system.activationScripts.postActivation.text = ''
       if [ -f /var/run/kanata-driver-restart-needed ]; then
-        /bin/rm -f /var/run/kanata-driver-restart-needed
-        /bin/launchctl kickstart -k \
-          system/org.nixos.karabiner-vhiddaemon 2>/dev/null || true
-      fi
-
-      if [ -f /var/run/kanata-restart-needed ]; then
+        /bin/rm -f /var/run/kanata-driver-restart-needed /var/run/kanata-restart-needed
+        ${reloadDaemons}/bin/kanata-reload --with-driver || true
+      elif [ -f /var/run/kanata-restart-needed ]; then
         /bin/rm -f /var/run/kanata-restart-needed
-        /bin/launchctl kickstart -k system/org.nixos.kanata \
-          2>/dev/null || true
+        ${reloadDaemons}/bin/kanata-reload || true
       fi
     '';
 

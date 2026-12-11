@@ -78,12 +78,27 @@ DriverKit is maintained as part of the same activation. Nix pins the official
 PQRS package hash and upgrades the driver together with the Kanata protocol
 boundary.
 
+Activation reloads the daemon with `kanata-reload` instead of
+`launchctl kickstart`. launchd records a lightweight code requirement (LWCR)
+for a daemon's program when the job is bootstrapped, and re-signing
+`Kanata.app` changes that program's cdhash. A kickstart keeps the stale
+requirement, so launchd refuses every later spawn with exit code 78
+(`EX_CONFIG`) and reports `needs LWCR update`; only a bootout and bootstrap
+cycle makes launchd read the new signature. The same applies to the DriverKit
+daemon after its package is replaced.
+
 ## Operations
 
 - `kanata-status` checks the package versions, code signature, launchd jobs,
-  and system extension.
+  and system extension. It reports each daemon's job state and last exit code,
+  and warns when launchd holds a stale code requirement.
 - `open-kanata-setup` requests or reviews privacy permissions.
-- `kickstart-kanata` restarts Kanata.
+- `reload-kanata` boots the daemon out and bootstraps it again. Use it when
+  Kanata stops running after a rebuild, especially when `kanata-status`
+  reports `job state spawn failed` with `last exit 78: EX_CONFIG`. Pass
+  `sudo kanata-reload --with-driver` to reload the DriverKit daemon as well.
+- `kickstart-kanata` restarts Kanata without reloading the job. It cannot
+  recover a stale code requirement; use `reload-kanata` for that.
 - `kill-kanata` stops Kanata until launchd starts it again.
 - `kanata-logs` reads Kanata's structured Unified Log entries. It shows the
   last hour by default; pass another duration such as `kanata-logs 1d` when
