@@ -8,10 +8,10 @@
           src = pkgs.fetchFromGitHub {
             owner = "rose-pine";
             repo = "tm-theme"; # Bat uses sublime syntax for its themes
-            rev = "45061dc3fda6bd2126305df8fd6c81ef5a0f9c27";
-            sha256 = "sha256-N68TUiNQkyVdgEFQ4EH1PpSAjHCsavha7moXHUg89/w=";
+            rev = "6d556734541ccb04172e81fd58de4a35fff72d19";
+            sha256 = "sha256-5+fG21KbB7bdPvszkz9Ftl6fCDGs17fJNTAXFRFWZGo=";
           };
-          file = "dist/themes/rose-pine.tmTheme";
+          file = "dist/rose-pine.tmTheme";
         };
       };
     };
