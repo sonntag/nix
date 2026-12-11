@@ -1,6 +1,12 @@
 {
   den.aspects.justin.homeManager = {pkgs, ...}: {
     programs.fish = {
+      # An abbreviation, not an alias: it expands only when typed at the prompt,
+      # so hooks and scripts running inside the shell (e.g. devenv's) still get
+      # the real `cat`. It also resolves bat through PATH rather than a store
+      # path baked in when the shell started.
+      shellAbbrs.cat = "bat";
+
       functions = {
         clear-dns-cache.body = ''
           sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder $argv
@@ -43,7 +49,6 @@
       };
 
       shellAliases = with pkgs; {
-        cat = "${bat}/bin/bat";
         du = "${dust}/bin/dust";
         g = "${git}/bin/git";
         l = "ll --all";
