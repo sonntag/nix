@@ -71,9 +71,14 @@
 
 (defalias
 
+  ;; Return to base once every physical key has been released for 200ms.
+  ;; on-idle waits for kanata's internal state instead, which never goes idle
+  ;; if a key release is lost while the DriverKit output reconnects, leaving
+  ;; the home row mods stuck off. 200ms roughly matches the old timing, where
+  ;; the 200ms tap-repress window delayed on-idle's 100ms timer.
   tap (multi
     (layer-switch nomods)
-    (on-idle-fakekey to-base tap 100)
+    (on-physical-idle 200 tap-vkey to-base)
   )
 
   ;; Homerow mods
