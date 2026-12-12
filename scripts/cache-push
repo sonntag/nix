@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Upload a built configuration to the public Cachix cache, leaving out the
+# private ent package and everything built from it.
+#
+# usage: cache-push [--dry-run] <cache> <configuration attribute>
+set -euo pipefail
+
+dry_run=false
+if [ "${1:-}" = --dry-run ]; then
+  dry_run=true
+  shift
+fi
+cache=$1
+config=$2
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+evaluate() { nix eval --raw --accept-flake-config "$1"; }
+system=$(evaluate ".#$config.system.outPath")
+ent=$(evaluate ".#$config.config.home-manager.users.justin.programs.ent.package.drvPath")
+
+# ent's own source, plus the outputs of ent and of every derivation using it.
+nix-store --query --references "$ent" | grep -e '-source$' > "$work/private"
+nix-store --query --referrers-closure "$ent" | grep '\.drv$' \
+  | xargs nix-store --query --outputs >> "$work/private"
+sort -u -o "$work/private" "$work/private"
+
+nix-store --query --requisites "$system" | sort -u > "$work/all"
+comm -23 "$work/all" "$work/private" > "$work/public"
+
+# Uploading a path also uploads what it refers to, so check that too.
+xargs nix-store --query --requisites < "$work/public" | sort -u > "$work/uploaded"
+leaked=$(comm -12 "$work/uploaded" "$work/private")
+if [ -n "$leaked" ] || ! grep -qxF "$system" "$work/private"; then
+  echo "error: refusing to upload, private paths were not excluded:" >&2
+  echo "$leaked" >&2
+  exit 1
+fi
+
+echo "Uploading $(wc -l < "$work/public") of $(wc -l < "$work/all") paths"
+if $dry_run; then
+  cat "$work/public"
+else
+  cachix push "$cache" < "$work/public"
+fi

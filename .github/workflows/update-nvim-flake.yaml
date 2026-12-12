@@ -78,9 +78,16 @@ jobs:
         with:
           name: sonntag
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          # The cache is public and ent is private, so nothing is uploaded
+          # automatically. The daemon uploads even when skipPush is set.
+          skipPush: true
+          useDaemon: false
 
       - name: Build ${{ matrix.name }} configuration
         run: nix build .#${{ matrix.flake_output }}.system --accept-flake-config
+
+      - name: Upload everything except ent to Cachix
+        run: bash scripts/cache-push sonntag ${{ matrix.flake_output }}
 
   commit:
     needs: [update-lock, build]
