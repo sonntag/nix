@@ -3,3 +3,6 @@
 .DS_Store
 .claude/settings.local.json
 /result
+.devenv*
+devenv.local.nix
+devenv.local.yaml

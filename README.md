@@ -180,6 +180,21 @@ The `ent` input is a private repository, so the workflows need a read-only deplo
 key for `sonntag/git-ent-cli`, stored in this repository as the `ENT_DEPLOY_KEY`
 Actions secret.
 
+## Development environment
+
+The repository uses [devenv](https://devenv.sh), which the `cli` bundle installs.
+Run `devenv allow` once to activate it whenever you enter the directory, or
+`devenv shell` to start it by hand. It provides `sops` and `age`, plus:
+
+```sh
+format        # format the Nix files
+diagram       # regenerate the files in diagrams/
+devenv test   # check formatting and the sample extending flake, as CI does
+```
+
+Its inputs are locked in `devenv.lock`, separately from the flake, so flakes that
+extend this one never see them. Update them with `devenv update`.
+
 ## Configuration diagram
 
 Generate a Rosé Pine-themed diagram of the Den aspects that resolve into the
@@ -189,7 +204,7 @@ Generate a Rosé Pine-themed diagram of the Den aspects that resolve into the
 nix run path:.#write-diagram
 ```
 
-`just diagram` is available as a shortcut when `just` is installed.
+In the development environment, `diagram` does the same.
 
 This writes Mermaid and Graphviz source, an embeddable Markdown document, and a
 rendered SVG to `diagrams/`. You can also build the SVG without copying it into
