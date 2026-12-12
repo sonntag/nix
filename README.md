@@ -1,5 +1,21 @@
 ## TODO
 
+## Layout
+
+```
+modules/
+  core/      Den wiring, package overlay, Nix settings, state versions
+  features/  one named aspect per file or folder
+  bundles/   cli, mac-desktop, personal: lists of features
+  users/     who I am, plus the bundles I always get
+  hosts/     the machines in this repo, and what each one includes
+  flake/     repo tooling: apps, packages, dev shell, standalone homes
+```
+
+A feature never adds itself to a user or to `den.default`. To see what a machine
+gets, start at its file in `hosts/` and follow the includes. To add a program,
+create `features/<name>.nix` and list it in a bundle or host.
+
 ## Bootstrap a new machine
 
 Run the bootstrap as the user who will own the configuration:
@@ -111,7 +127,7 @@ trusted machine:
 2. Synchronize every applicable encrypted file:
 
    ```sh
-   sops updatekeys modules/programs/macwhisper/secrets.yaml
+   sops updatekeys modules/features/macwhisper/secrets.yaml
    ```
 
 3. Commit and push the updated recipient metadata.

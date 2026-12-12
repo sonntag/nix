@@ -1,6 +1,10 @@
-# Creates the local checkout used by rebuild commands. The public fetch URL
-# works before a new device's GitHub SSH key has been enrolled.
 {
+  den.aspects.nixctl.homeManager = {pkgs, ...}: {
+    home.packages = [pkgs.nixctl];
+  };
+
+  # Creates the local checkout used by rebuild commands. The public fetch URL
+  # works before a new device's GitHub SSH key has been enrolled.
   den.aspects.nixctl.nixible.nix-flake-checkout = {pkgs, ...}: {
     dependencies = [pkgs.git];
 

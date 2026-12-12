@@ -3,11 +3,11 @@
     builtins.listToAttrs
     (map (name: {
         name = lib.removeSuffix ".nix" name;
-        value = final.callPackage (../pkgs + "/${name}") {};
+        value = final.callPackage (../../pkgs + "/${name}") {};
       })
       (builtins.attrNames (lib.filterAttrs
         (name: type: type == "regular" && lib.hasSuffix ".nix" name)
-        (builtins.readDir ../pkgs))));
+        (builtins.readDir ../../pkgs))));
 in {
   den.default.darwin = {inputs, ...}: {
     imports = [

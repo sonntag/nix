@@ -130,13 +130,13 @@
 
         if "$check"; then
           if ! SOPS_AGE_KEY_FILE="$age_key_file" \
-            sops decrypt --output /dev/null ${../../modules/programs/macwhisper/secrets.yaml}; then
+            sops decrypt --output /dev/null ${../../modules/features/macwhisper/secrets.yaml}; then
             cat >&2 <<EOF
 
         This recipient is not enrolled for the wrath secrets. On an enrolled
         machine, add it to .sops.yaml, then run:
 
-          sops updatekeys modules/programs/macwhisper/secrets.yaml
+          sops updatekeys modules/features/macwhisper/secrets.yaml
 
         Commit and push the re-encrypted file before activating wrath.
 

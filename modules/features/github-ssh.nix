@@ -1,5 +1,5 @@
 {
-  den.aspects.personal.homeManager = {
+  den.aspects.github-ssh.homeManager = {
     lib,
     pkgs,
     ...

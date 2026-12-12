@@ -1,6 +1,18 @@
-# Installs Claude Code via its native installer for every target whose resolved
-# Nixible policy leaves this playbook enabled.
 {
+  den.aspects.claude-code.homeManager.programs.claude-code = {
+    # enable = true;
+    enableMcpIntegration = true;
+    # memory.source = ./claude-memory.md;
+    settings.includeCoAuthoredBy = false;
+    skills.manage-skills = ./skills/manage-skills;
+    skills.architecture-overview = ./skills/architecture-overview;
+    skills.email-writing = ./skills/email-writing;
+    skills.pr-fix = ./skills/pr-fix;
+    skills.system-design = ./skills/system-design;
+  };
+
+  # Installs Claude Code via its native installer for every target whose resolved
+  # Nixible policy leaves this playbook enabled.
   den.aspects.claude-code.nixible.claude-code = {pkgs, ...}: {
     # `curl`/`bash` exist on the OS, but pin them so the run is reproducible
     # regardless of the caller's PATH.

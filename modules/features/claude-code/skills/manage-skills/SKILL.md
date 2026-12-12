@@ -12,21 +12,21 @@ All Claude Code skills on this machine are managed declaratively through a Nix f
 The Nix flake is at `~/.local/share/sonntag-nix` on all of this user's machines. Skills live under:
 
 ```
-~/.local/share/sonntag-nix/modules/ai/claude-code/skills/<skill-name>/SKILL.md
+~/.local/share/sonntag-nix/modules/features/claude-code/skills/<skill-name>/SKILL.md
 ```
 
 Each skill is a directory containing a `SKILL.md` file. The directory name becomes the skill name.
 
 Skills are registered in:
 ```
-~/.local/share/sonntag-nix/modules/ai/claude-code/default.nix
+~/.local/share/sonntag-nix/modules/features/claude-code/default.nix
 ```
 
 ## Creating a new skill
 
 1. Create a directory for the skill:
    ```bash
-   mkdir ~/.local/share/sonntag-nix/modules/ai/claude-code/skills/<skill-name>
+   mkdir ~/.local/share/sonntag-nix/modules/features/claude-code/skills/<skill-name>
    ```
 
 2. Write the skill content in `SKILL.md` with the required frontmatter:
@@ -60,7 +60,7 @@ nixctl switch
 
 ## Removing a skill
 
-1. Delete the skill directory from `~/.local/share/sonntag-nix/modules/ai/claude-code/skills/<skill-name>/`
+1. Delete the skill directory from `~/.local/share/sonntag-nix/modules/features/claude-code/skills/<skill-name>/`
 2. Remove its entry from `default.nix`
 3. Switch the system to apply the change
 

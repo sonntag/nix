@@ -1,14 +1,11 @@
 {den, ...}: {
-  # These are the aspects that should only be on my personal hosts
+  # Everything that should only be on my personal Macs.
   den.aspects.personal = {
     includes = with den.aspects; [
-      anonymous
-      dropbox
+      github-ssh
       homebrew
       mac-apps
       nix-homebrew
-      printing-3d
-      recording
     ];
 
     darwin.homebrew = {
@@ -22,6 +19,7 @@
 
       casks = [
         "chatgpt"
+        "dropbox"
         "little-snitch"
         "logseq"
         "obsidian"
@@ -30,6 +28,20 @@
         "whatsapp"
         "zen"
         "zoom"
+
+        # Private browsing and networking
+        "aloha-browser"
+        "nordvpn"
+        "tailscale-app"
+        "tor-browser"
+
+        # 3D printing
+        "bambu-studio"
+
+        # Music and recording
+        "ableton-live-suite"
+        "blackhole-2ch"
+        "rekordbox"
       ];
 
       masApps = {
