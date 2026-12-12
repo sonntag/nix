@@ -1,9 +1,4 @@
-{
-  inputs,
-  lib,
-  sonntagInputs,
-  ...
-}: let
+{lib, ...}: let
   pkgsOverlay = final: _:
     builtins.listToAttrs
     (map (name: {
@@ -14,11 +9,11 @@
         (name: type: type == "regular" && lib.hasSuffix ".nix" name)
         (builtins.readDir ../pkgs))));
 in {
-  den.default.darwin = {
+  den.default.darwin = {inputs, ...}: {
     imports = [
-      sonntagInputs.determinate.darwinModules.default
-      sonntagInputs.comin.darwinModules.comin
-      sonntagInputs.sops-nix.darwinModules.sops
+      inputs.determinate.darwinModules.default
+      inputs.comin.darwinModules.comin
+      inputs.sops-nix.darwinModules.sops
     ];
 
     system.stateVersion = 6;
@@ -45,7 +40,7 @@ in {
     programs.home-manager.enable = !pkgs.stdenv.hostPlatform.isDarwin;
   };
 
-  den.default.nixos = {
+  den.default.nixos = {inputs, ...}: {
     nixpkgs.overlays = [pkgsOverlay];
     home-manager = {
       useGlobalPkgs = true;

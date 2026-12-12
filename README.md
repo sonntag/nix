@@ -186,6 +186,14 @@ inputs = {
   darwin.follows = "sonntag-nix/darwin";
   home-manager.follows = "sonntag-nix/home-manager";
 };
+
+# Shared modules read their dependencies from `inputs`, so merge this flake's
+# inputs underneath your own. Yours must be on the right so that `self` and
+# any input you declare with the same name win.
+outputs = inputs:
+  inputs.flake-parts.lib.mkFlake {
+    inputs = inputs.sonntag-nix.inputs // inputs;
+  } (inputs.import-tree ./modules);
 ```
 
 ```nix
@@ -209,6 +217,6 @@ inputs = {
 To try local changes before pushing them, pass
 `--override-input sonntag-nix path:$HOME/.local/share/sonntag-nix` when building.
 
-In shared modules, `inputs` refers to the inputs of whichever flake is being
-evaluated. Use the `sonntagInputs` module argument (at the top level of the file,
-not inside a `darwin` or `homeManager` module) for dependencies pinned here.
+Because the inputs are merged by name, an input you declare yourself replaces
+the one pinned here for every shared module that uses it. Give unrelated inputs
+names that don't collide with this flake's.

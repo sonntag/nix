@@ -1,15 +1,16 @@
-{den, sonntagInputs, ...}: {
+{den, ...}: {
   den.aspects.spotify = {
     includes = [(den.batteries.unfree ["spotify"])];
 
     homeManager = {
       pkgs,
+      inputs,
       ...
     }: let
-      spicePkgs = sonntagInputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+      spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
     in {
       imports = [
-        sonntagInputs.spicetify-nix.homeManagerModules.default
+        inputs.spicetify-nix.homeManagerModules.default
       ];
 
       home.packages = with pkgs; [

@@ -1,11 +1,12 @@
-{sonntagInputs, ...}: {
+{
   den.aspects.justin.homeManager = {
+    inputs,
     pkgs,
     ...
   }: {
     programs.helix = {
       enable = true;
-      package = sonntagInputs.helix.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      package = inputs.helix.packages.${pkgs.stdenv.hostPlatform.system}.default;
       settings = {
         theme = "rose_pine";
 

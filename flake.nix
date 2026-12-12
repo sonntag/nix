@@ -6,12 +6,9 @@
     # is shared with flakes that extend this one.
     isLocal = path: builtins.match ".*/(hosts|flake)/.*" (toString path) != null;
 
-    shared = {
-      imports = [(inputs.import-tree.filterNot isLocal ./modules)];
-      # `inputs` is always the inputs of the flake being evaluated. Shared modules
-      # use `sonntagInputs` to reach the dependencies pinned here instead.
-      _module.args.sonntagInputs = inputs;
-    };
+    # Shared modules use `inputs` for this flake's dependencies, so a flake that
+    # imports them must merge this flake's inputs into its own (see README).
+    shared.imports = [(inputs.import-tree.filterNot isLocal ./modules)];
   in
     inputs.flake-parts.lib.mkFlake {inherit inputs;} {
       imports = [
