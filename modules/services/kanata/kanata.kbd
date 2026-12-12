@@ -1,6 +1,11 @@
 (defcfg
-  ;; Allow kanata to process keys even if not defined
+  ;; Process keys that aren't listed in defsrc too.
   process-unmapped-keys true
+
+  ;; While typing, home row mods type their letter immediately: if any other
+  ;; key was pressed within this many ms before one, it resolves as a tap
+  ;; without waiting to see whether it is held.
+  tap-hold-require-prior-idle 150
 )
 
 (defsrc
@@ -21,41 +26,31 @@
   @fn  _    _    _         _              _    _              _    _    _
 )
 
-(deflayer nomods
-  _    brdn brup _    _    _    _    prev pp   next mute vold volu
-  _    _    _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _    _    _    _    _    _    _    _    _    _    _    _
-  esc  _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _    _    _    _    _    _    _    _    _    _         _
-  @fn  _    _    _         _              _    _              _    _    _
-)
-
-(deflayer flayer
-  _    f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
-  _    _    _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _    _    _    _    _    _    _    _    _    _    _    _
-  esc  _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _    _    _    _    _    _    _    _    _    _         _
-  _    _    _    _         _              _    _              _    _    _
-)
-
-(deffakekeys
-  to-base (layer-switch base)
+;; Held with fn. Unmapped keys fall through to base, so the function row has to
+;; be mapped back to plain function keys here.
+(deflayermap (flayer)
+  f1 f1  f2 f2  f3 f3  f4  f4   f5  f5   f6  f6
+  f7 f7  f8 f8  f9 f9  f10 f10  f11 f11  f12 f12
 )
 
 (defvar
-  ;; Set tap/hold time for homerow mods
-  ctl-tap 200
-  alt-tap 200
-  sft-tap 200
-  met-tap 200
+  ;; Re-pressing a home row key within this many ms of tapping it types the
+  ;; letter again, and holding that second press repeats the letter instead
+  ;; of activating the modifier.
+  repress 200
 
+  ;; How long a home row key must be held, with no other key resolving it
+  ;; first, before its modifier activates.
   ctl-hold 170
   alt-hold 160
   sft-hold 120
   met-hold 150
 
-  ;; Define left and right hand keys for high-speed typing
+  ;; Pressing one of these while a home row mod on the same hand is undecided
+  ;; types the letter at once, so same-hand rolls don't trigger modifiers.
+  ;; Any other key pressed and released while it is held activates the
+  ;; modifier. The home row keys are left out so that same-hand modifier
+  ;; combinations (e.g. a+s for ctrl+alt) still work.
   lh-keys (
     q w e r t
     g
@@ -70,42 +65,15 @@
 )
 
 (defalias
+  ;; Home row mods
+  a (tap-hold-release-keys $repress $ctl-hold a lctl $lh-keys)
+  s (tap-hold-release-keys $repress $alt-hold s lalt $lh-keys)
+  d (tap-hold-release-keys $repress $sft-hold d lsft $lh-keys)
+  f (tap-hold-release-keys $repress $met-hold f lmet $lh-keys)
+  j (tap-hold-release-keys $repress $met-hold j lmet $rh-keys)
+  k (tap-hold-release-keys $repress $sft-hold k rsft $rh-keys)
+  l (tap-hold-release-keys $repress $alt-hold l ralt $rh-keys)
+  ; (tap-hold-release-keys $repress $ctl-hold ; rctl $rh-keys)
 
-  ;; Return to base once every physical key has been released for 200ms.
-  ;; on-idle waits for kanata's internal state instead, which never goes idle
-  ;; if a key release is lost while the DriverKit output reconnects, leaving
-  ;; the home row mods stuck off. 200ms roughly matches the old timing, where
-  ;; the 200ms tap-repress window delayed on-idle's 100ms timer.
-  tap (multi
-    (layer-switch nomods)
-    (on-physical-idle 200 tap-vkey to-base)
-  )
-
-  ;; Homerow mods
-  a (tap-hold-release-keys $ctl-tap $ctl-hold (multi a @tap) lctl $lh-keys)
-  s (tap-hold-release-keys $alt-tap $alt-hold (multi s @tap) lalt $lh-keys)
-  d (tap-hold-release-keys $sft-tap $sft-hold (multi d @tap) lsft $lh-keys)
-  f (tap-hold-release-keys $met-tap $met-hold (multi f @tap) lmet $lh-keys)
-  j (tap-hold-release-keys $met-tap $met-hold (multi j @tap) lmet $rh-keys)
-  k (tap-hold-release-keys $sft-tap $sft-hold (multi k @tap) rsft $rh-keys)
-  l (tap-hold-release-keys $alt-tap $alt-hold (multi l @tap) ralt $rh-keys)
-  ; (tap-hold-release-keys $ctl-tap $ctl-hold (multi ; @tap) rctl $rh-keys)
-
-  ;; fn layer
   fn (layer-while-held flayer)
-
-  ;; Left and right shift keys
-  ;; lsf (tap-hold 0 200 S-9 lsft)
-  ;; rsf (tap-hold 0 200 S-0 rsft)
 )
-
-#|
-(deflayer layers
-  _    _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _    _    _    _    _    _    _    _    _    _    _
-  _    _    _    _    _    _    _    _    _    _    _    _         _
-  _    _    _    _         _              _    _              _    _    _
-)
-|#
