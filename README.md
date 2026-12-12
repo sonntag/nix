@@ -61,6 +61,17 @@ nixctl switch -- --show-trace
 
 # Update flake inputs
 nixctl update
+
+# Remove generations older than 7 days, or another age. You can no longer roll
+# back to a removed generation.
+nixctl clean
+nixctl clean 30d
+
+# Do the same, then delete everything no longer in use from the Nix store
+nixctl gc
+
+# Preview either one
+nixctl gc --dry-run
 ```
 
 The old `drb`, `drs`, and `flakeup` helpers have been replaced by `nixctl build`,

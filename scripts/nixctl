@@ -31,6 +31,8 @@ Commands:
   build [CONFIG] [-- ARGS...]   Build without activating
   update [ARGS...]              Update the flake inputs
   setup [--force]               Set up and activate a new machine
+  clean [AGE] [ARGS...]         Remove generations older than AGE (default: 7d)
+  gc [AGE] [ARGS...]            Also delete everything no longer in use
   help                          Show this help
 
 Environment:
@@ -458,6 +460,58 @@ command_setup() {
   info "Setup complete"
 }
 
+# Sets `age` and `nix_args` from `[AGE] [ARGS...]`.
+parse_age_args() {
+  case "${1:-}" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+  esac
+  age=7d
+  if [ "$#" -gt 0 ] && [[ "$1" != -* ]]; then
+    age="$1"
+    shift
+  fi
+  [[ "$age" =~ ^[0-9]+d$ ]] || die "invalid age '$age'; use a number of days such as 7d"
+  if [ "${1:-}" = -- ]; then
+    shift
+  fi
+  nix_args=("$@")
+}
+
+command_clean() {
+  local age system_profile home_profile
+  local -a nix_args
+  parse_age_args "$@"
+  system_profile=/nix/var/nix/profiles/system
+  home_profile="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/home-manager"
+
+  if [ -e "$system_profile" ]; then
+    info "Removing system generations older than $age"
+    sudo -H nix profile wipe-history --profile "$system_profile" \
+      --older-than "$age" "${nix_args[@]}"
+  fi
+  if [ -e "$home_profile" ]; then
+    info "Removing Home Manager generations older than $age"
+    nix profile wipe-history --profile "$home_profile" \
+      --older-than "$age" "${nix_args[@]}"
+  fi
+}
+
+command_gc() {
+  local age
+  local -a nix_args
+  parse_age_args "$@"
+
+  # Each run only removes old generations of the profiles its user owns.
+  # https://github.com/NixOS/nix/issues/8508
+  info "Collecting garbage, removing your generations older than $age"
+  nix-collect-garbage --delete-older-than "$age" "${nix_args[@]}"
+  info "Collecting garbage, removing system generations older than $age"
+  sudo -H nix-collect-garbage --delete-older-than "$age" "${nix_args[@]}"
+}
+
 main() {
   local command="${1:-help}"
   [ "$#" -eq 0 ] || shift
@@ -469,6 +523,8 @@ main() {
       nix flake update --flake "$(flake_ref)" "$@"
       ;;
     setup) command_setup "$@" ;;
+    clean) command_clean "$@" ;;
+    gc) command_gc "$@" ;;
     help | -h | --help) usage ;;
     *)
       usage >&2
