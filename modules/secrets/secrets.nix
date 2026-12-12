@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {
+  den.aspects.sops.homeManager = {
     config,
     inputs,
     pkgs,

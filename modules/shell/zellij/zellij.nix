@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {lib, ...}: {
+  den.aspects.zellij.homeManager = {lib, ...}: {
     programs.zellij = {
       enable = true;
       # enableFishIntegration = true;

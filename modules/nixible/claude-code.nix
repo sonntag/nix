@@ -1,7 +1,7 @@
 # Installs Claude Code via its native installer for every target whose resolved
 # Nixible policy leaves this playbook enabled.
 {
-  den.default.nixible.claude-code = {pkgs, ...}: {
+  den.aspects.claude-code.nixible.claude-code = {pkgs, ...}: {
     # `curl`/`bash` exist on the OS, but pin them so the run is reproducible
     # regardless of the caller's PATH.
     dependencies = [pkgs.curl pkgs.bash];

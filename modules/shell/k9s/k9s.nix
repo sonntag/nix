@@ -1,5 +1,5 @@
 {
-  den.aspects.work.homeManager = {
+  den.aspects.k9s.homeManager = {
     programs.k9s = {
       enable = true;
       skins = {

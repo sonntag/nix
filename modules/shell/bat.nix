@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.bat.homeManager = {pkgs, ...}: {
     programs.bat = {
       enable = true;
       config.theme = "rose-pine";

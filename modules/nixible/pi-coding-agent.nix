@@ -2,11 +2,11 @@
 # Node at runtime, so Home Manager still owns that declarative dependency; only
 # the imperative native installation lives in Nixible.
 {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.pi-coding-agent.homeManager = {pkgs, ...}: {
     home.packages = [pkgs.nodejs_22];
   };
 
-  den.default.nixible.pi-coding-agent = {pkgs, ...}: {
+  den.aspects.pi-coding-agent.nixible.pi-coding-agent = {pkgs, ...}: {
     dependencies = [pkgs.curl pkgs.bash pkgs.nodejs_22];
 
     playbook = [

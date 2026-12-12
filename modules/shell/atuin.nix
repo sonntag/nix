@@ -1,5 +1,5 @@
 {
-    den.aspects.justin.homeManager.programs.atuin = {
+    den.aspects.atuin.homeManager.programs.atuin = {
         enable = true;
         enableFishIntegration = true;
     };

@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.darwin.system = {
+  den.aspects.macos-defaults.darwin.system = {
     defaults = {
       NSGlobalDomain = {
         AppleShowAllFiles = false;

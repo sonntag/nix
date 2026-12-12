@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.fish.homeManager = {pkgs, ...}: {
     programs.fish.plugins = with pkgs.fishPlugins; [
       {
         name = "autopair";

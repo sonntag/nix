@@ -1,7 +1,7 @@
 # Creates the local checkout used by rebuild commands. The public fetch URL
 # works before a new device's GitHub SSH key has been enrolled.
 {
-  den.default.nixible.nix-flake-checkout = {pkgs, ...}: {
+  den.aspects.nixctl.nixible.nix-flake-checkout = {pkgs, ...}: {
     dependencies = [pkgs.git];
 
     playbook = [

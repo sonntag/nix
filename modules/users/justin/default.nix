@@ -5,6 +5,9 @@
       den.batteries.primary-user
       den.batteries.host-aspects
       (den.batteries.user-shell "fish")
+      den.aspects.cli
+      den.aspects.sops
+      den.aspects.wallpaper
     ];
 
     darwin.users = {

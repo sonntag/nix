@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager.programs.fish = {
+  den.aspects.fish.homeManager.programs.fish = {
     interactiveShellInit =
       /*
       fish

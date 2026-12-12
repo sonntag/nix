@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.utils.homeManager = {pkgs, ...}: {
     home.packages = with pkgs; [
       # GNU coreutils. We want GNU userland as the default for Linux-consistent
       # behavior. On macOS only, strip out `stty`: GNU `stty` is built around

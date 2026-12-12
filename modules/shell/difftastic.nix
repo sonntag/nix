@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager.programs.difftastic = {
+  den.aspects.difftastic.homeManager.programs.difftastic = {
     enable = true;
     options.background = "dark";
     git = {

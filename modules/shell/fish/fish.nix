@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.fish.homeManager = {pkgs, ...}: {
     programs.fish = {
       # An abbreviation, not an alias: it expands only when typed at the prompt,
       # so hooks and scripts running inside the shell (e.g. devenv's) still get

@@ -1,5 +1,5 @@
 {...}: {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.nixctl.homeManager = {pkgs, ...}: {
     home.packages = [pkgs.nixctl];
   };
 }

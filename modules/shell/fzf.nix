@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager.programs.fzf = {
+  den.aspects.fzf.homeManager.programs.fzf = {
     enable = true;
     enableFishIntegration = true;
     historyWidget.command = "";

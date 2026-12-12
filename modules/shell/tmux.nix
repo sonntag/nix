@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.tmux.homeManager = {pkgs, ...}: {
     programs.tmux = rec {
       enable = true;
 

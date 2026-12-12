@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.man.homeManager = {pkgs, ...}: {
     home.packages = with pkgs; [
       man
     ];

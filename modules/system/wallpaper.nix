@@ -1,5 +1,5 @@
 {
-  den.default.homeManager = {
+  den.aspects.wallpaper.homeManager = {
     lib,
     pkgs,
     config,

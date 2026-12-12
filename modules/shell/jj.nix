@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {
+  den.aspects.jj.homeManager = {
     config,
     lib,
     pkgs,

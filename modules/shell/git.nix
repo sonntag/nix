@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {lib, ...}: {
+  den.aspects.git.homeManager = {lib, ...}: {
     programs.git = with lib; {
       enable = true;
       signing.format = null;

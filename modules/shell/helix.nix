@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {
+  den.aspects.helix.homeManager = {
     inputs,
     pkgs,
     ...

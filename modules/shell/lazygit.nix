@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {pkgs, ...}: {
+  den.aspects.lazygit.homeManager = {pkgs, ...}: {
     programs.lazygit = {
       enable = true;
       settings = {

@@ -1,3 +1,3 @@
 {
-  den.aspects.justin.homeManager.programs.mcp.enable = true;
+  den.aspects.mcp.homeManager.programs.mcp.enable = true;
 }

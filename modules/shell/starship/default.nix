@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {lib, ...}: {
+  den.aspects.starship.homeManager = {lib, ...}: {
     programs.starship = {
       enable = true;
       enableTransience = true;
