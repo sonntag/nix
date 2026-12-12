@@ -57,6 +57,12 @@ jobs:
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v12
+        with:
+          # Determinate publishes its prebuilt Nix here. Without it the runner
+          # compiles Nix and runs its whole test suite.
+          extra-conf: |
+            extra-substituters = https://install.determinate.systems
+            extra-trusted-public-keys = cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM=
 
       - name: Allow fetching the private ent input
         env:
