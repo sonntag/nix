@@ -7,8 +7,8 @@
   imports = [
     inputs.den.flakeModule
     inputs.den.flakeOutputs.homeConfigurations
-    # Export only explicitly namespaced, reusable aspects. Existing personal
-    # configuration remains under den.aspects.
+    # Standalone aspect library, for flakes that want single aspects without this
+    # flake's defaults. Flakes that extend this one import flakeModules.default.
     (inputs.den.namespace "sonntag" true)
   ];
 

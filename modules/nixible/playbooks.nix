@@ -1,7 +1,7 @@
 {
   den,
-  inputs,
   lib,
+  sonntagInputs,
   ...
 }: let
   hostTargets = lib.concatMap (
@@ -46,7 +46,7 @@ in {
     system,
     ...
   }: let
-    nixible = inputs.nixible.lib {inherit pkgs lib;};
+    nixible = sonntagInputs.nixible.lib {inherit pkgs lib;};
 
     playbookType = lib.types.submoduleWith {
       modules = [

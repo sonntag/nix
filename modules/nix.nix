@@ -1,7 +1,6 @@
-{
+{sonntagInputs, ...}: {
   den.default.darwin = {
     config,
-    inputs,
     lib,
     ...
   }:
@@ -18,7 +17,7 @@
       config = {
         nix = {
           enable = false;
-          package = inputs.determinate.inputs.nix.packages.aarch64-darwin.default;
+          package = sonntagInputs.determinate.inputs.nix.packages.aarch64-darwin.default;
         };
 
         determinateNix.customSettings = {

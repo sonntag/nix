@@ -1,10 +1,9 @@
-{
+{sonntagInputs, ...}: {
   den.aspects.justin.homeManager = {
     config,
-    inputs,
     ...
   }: {
-    imports = ["${inputs.ent}/nix/hm-module.nix"];
+    imports = ["${sonntagInputs.ent}/nix/hm-module.nix"];
     programs.ent = {
       enable = true;
       settings = {owner = "sonntag";};

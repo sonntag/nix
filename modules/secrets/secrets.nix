@@ -1,7 +1,6 @@
-{
+{sonntagInputs, ...}: {
   den.aspects.justin.homeManager = {
     config,
-    inputs,
     pkgs,
     ...
   }: let
@@ -9,7 +8,7 @@
     home = config.home.homeDirectory;
     isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   in {
-    imports = [inputs.sops-nix.homeManagerModules.sops];
+    imports = [sonntagInputs.sops-nix.homeManagerModules.sops];
     # Let sops-nix create a device-local age identity on first activation.
     # The public recipient still has to be enrolled before a target that owns
     # encrypted secrets (currently wrath) can activate successfully.

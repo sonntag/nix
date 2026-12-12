@@ -167,3 +167,48 @@ nix run path:.#write-diagram
 This writes Mermaid and Graphviz source, an embeddable Markdown document, and a
 rendered SVG to `diagrams/`. You can also build the SVG without copying it into
 the repository with `nix build path:.#config-diagram`.
+
+## Extend this flake from another flake
+
+`flakeModules.default` contains everything under `modules/` except `modules/hosts`
+and `modules/flake`. A flake that imports it behaves as if those files were its
+own: `den.default` applies to its hosts, `den.aspects.*` can be included or
+extended, and the packages in `pkgs/` are available through the overlay.
+
+```nix
+# flake.nix
+inputs = {
+  sonntag-nix.url = "github:sonntag/nix";
+  nixpkgs.follows = "sonntag-nix/nixpkgs";
+  den.follows = "sonntag-nix/den";
+  flake-parts.follows = "sonntag-nix/flake-parts";
+  import-tree.follows = "sonntag-nix/import-tree";
+  darwin.follows = "sonntag-nix/darwin";
+  home-manager.follows = "sonntag-nix/home-manager";
+};
+```
+
+```nix
+# modules/sonntag.nix
+{inputs, ...}: {
+  imports = [inputs.sonntag-nix.flakeModules.default];
+}
+```
+
+```nix
+# modules/work.nix
+{den, ...}: {
+  den.hosts.aarch64-darwin.my-host.users.justin = {};
+  den.aspects.my-host.includes = [den.batteries.hostname den.aspects.colima];
+
+  # Merges with the `justin` aspect defined here.
+  den.aspects.justin.homeManager.programs.git.settings.user.email = "me@work.example";
+}
+```
+
+To try local changes before pushing them, pass
+`--override-input sonntag-nix path:$HOME/.local/share/sonntag-nix` when building.
+
+In shared modules, `inputs` refers to the inputs of whichever flake is being
+evaluated. Use the `sonntagInputs` module argument (at the top level of the file,
+not inside a `darwin` or `homeManager` module) for dependencies pinned here.

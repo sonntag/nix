@@ -1,7 +1,25 @@
 {
   description = "Justin's nix config";
 
-  outputs = inputs: inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules);
+  outputs = inputs: let
+    # This repo's own machines and repo tooling. Everything else under ./modules
+    # is shared with flakes that extend this one.
+    isLocal = path: builtins.match ".*/(hosts|flake)/.*" (toString path) != null;
+
+    shared = {
+      imports = [(inputs.import-tree.filterNot isLocal ./modules)];
+      # `inputs` is always the inputs of the flake being evaluated. Shared modules
+      # use `sonntagInputs` to reach the dependencies pinned here instead.
+      _module.args.sonntagInputs = inputs;
+    };
+  in
+    inputs.flake-parts.lib.mkFlake {inherit inputs;} {
+      imports = [
+        shared
+        (inputs.import-tree.filter isLocal ./modules)
+      ];
+      flake.flakeModules.default = shared;
+    };
 
   inputs = {
     # ==== Core ====

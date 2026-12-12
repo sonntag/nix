@@ -1,5 +1,6 @@
 {
   den.aspects.justin.homeManager = {
+    config,
     lib,
     pkgs,
     ...
@@ -10,7 +11,7 @@
       settings = {
         user = {
           name = "Justin Sonntag";
-          email = mkDefault "justin.sonntag@gmail.com";
+          email = mkDefault config.programs.git.settings.user.email;
         };
         ui = {
           diff-formatter = ["${pkgs.difftastic}/bin/difft" "--color=always" "$left" "$right"];
