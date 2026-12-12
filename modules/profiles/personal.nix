@@ -4,7 +4,6 @@
     includes = with den.aspects; [
       anonymous
       dropbox
-      ent
       homebrew
       mac-apps
       nix-homebrew

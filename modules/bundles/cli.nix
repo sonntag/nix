@@ -18,6 +18,7 @@
 
     # Version control
     difftastic
+    ent
     git
     jj
     lazygit
