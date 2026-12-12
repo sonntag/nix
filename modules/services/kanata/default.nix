@@ -1,5 +1,5 @@
 {
-  den.default.darwin = {
+  den.aspects.kanata.darwin = {
     lib,
     pkgs,
     ...

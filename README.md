@@ -175,6 +175,12 @@ and `modules/flake`. A flake that imports it behaves as if those files were its
 own: `den.default` applies to its hosts, `den.aspects.*` can be included or
 extended, and the packages in `pkgs/` are available through the overlay.
 
+A host gets desktop software only by including an aspect. `mac-desktop` is the
+bundle for any Mac: AeroSpace, Kanata and Ghostty. `personal` adds personal apps
+and sets Homebrew to remove every package that isn't declared, so leave it out of
+a machine whose Homebrew something else also manages. Ghostty comes from Homebrew,
+which must already be installed unless the host also includes `nix-homebrew`.
+
 Only `sonntag-nix` has to be an input. Declare the inputs whose versions the
 extending flake should own, and make this flake's copies follow them:
 
@@ -222,7 +228,11 @@ lock update in the extending flake can break a shared module.
 # modules/work.nix
 {den, ...}: {
   den.hosts.aarch64-darwin.my-host.users.justin = {};
-  den.aspects.my-host.includes = [den.batteries.hostname den.aspects.colima];
+  den.aspects.my-host.includes = [
+    den.batteries.hostname
+    den.aspects.mac-desktop
+    den.aspects.colima
+  ];
 
   # Merges with the `justin` aspect defined here.
   den.aspects.justin.homeManager.programs.git.settings.user.email = "me@work.example";

@@ -1,5 +1,5 @@
 {
-  den.default.darwin.homebrew = {
+  den.aspects.mac-apps.darwin.homebrew = {
     brews = ["mas"];
     masApps = {
       PCalc = 403504866;

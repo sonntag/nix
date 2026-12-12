@@ -1,5 +1,5 @@
 {
-  den.default.darwin.services.aerospace = {
+  den.aspects.aerospace.darwin.services.aerospace = {
     enable = true;
     settings = {
       config-version = 2;

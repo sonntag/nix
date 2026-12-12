@@ -1,5 +1,5 @@
 {
-  den.aspects.justin.homeManager = {
+  den.aspects.ent.homeManager = {
     config,
     inputs,
     ...

@@ -1,5 +1,5 @@
 {
-  den.default.darwin.homebrew.casks = [
+  den.aspects.mac-apps.darwin.homebrew.casks = [
     "1password"
     "1password-cli"
     "arc"

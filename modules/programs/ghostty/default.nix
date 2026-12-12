@@ -1,5 +1,9 @@
-{
-  den.default.darwin.homebrew.casks = ["ghostty"];
+{den, ...}: {
+  den.aspects.ghostty = {
+    includes = [den.aspects.homebrew];
+    darwin.homebrew.casks = ["ghostty"];
+  };
+
   den.aspects.justin.homeManager = {
     lib,
     pkgs,
