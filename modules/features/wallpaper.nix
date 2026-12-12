@@ -9,6 +9,7 @@
       options = {
         sonntag.wallpaper.image.path = mkOption {
           type = types.nullOr types.path;
+          default = null;
           description = ''
             Path to an image to use as the wallpaper. The default is null.
           '';
@@ -31,8 +32,8 @@
               ];
               RunAtLoad = true;
               KeepAlive = false;
-              StandardErrorPath = "/Users/justin/Library/Logs/desktoppr/desktoppr.err.log";
-              StandardOutPath = "/Users/justin/Library/Logs/desktoppr/desktoppr.out.log";
+              StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/desktoppr/desktoppr.err.log";
+              StandardOutPath = "${config.home.homeDirectory}/Library/Logs/desktoppr/desktoppr.out.log";
             };
           };
         };

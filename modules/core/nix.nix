@@ -11,7 +11,8 @@
       options.sonntag.nix = {
         trusted-users = mkOption {
           type = types.listOf types.str;
-          default = ["root" "justin"];
+          default = ["root"] ++ optional (config.system.primaryUser != null) config.system.primaryUser;
+          defaultText = literalExpression "root and the primary user";
           description = "Nix trusted users";
         };
       };

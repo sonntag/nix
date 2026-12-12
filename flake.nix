@@ -31,8 +31,7 @@
     };
 
     import-tree.url = "github:vic/import-tree";
-    flake-aspects.url = "github:vic/flake-aspects";
-    den.url = "github:vic/den";
+    den.url = "github:denful/den";
     den-diagram.url = "github:denful/den-diagram";
 
     flake-parts = {

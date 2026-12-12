@@ -17,6 +17,15 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v12
 
+      - name: Allow fetching the private ent input
+        env:
+          ENT_DEPLOY_KEY: ${{ secrets.ENT_DEPLOY_KEY }}
+        run: |
+          [ -n "$ENT_DEPLOY_KEY" ] || { echo "::error::The ENT_DEPLOY_KEY secret is not set"; exit 1; }
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$ENT_DEPLOY_KEY" > ~/.ssh/id_ed25519)
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+
       - name: Update flake.lock
         id: update
         run: |
@@ -57,6 +66,15 @@ jobs:
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v12
+
+      - name: Allow fetching the private ent input
+        env:
+          ENT_DEPLOY_KEY: ${{ secrets.ENT_DEPLOY_KEY }}
+        run: |
+          [ -n "$ENT_DEPLOY_KEY" ] || { echo "::error::The ENT_DEPLOY_KEY secret is not set"; exit 1; }
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$ENT_DEPLOY_KEY" > ~/.ssh/id_ed25519)
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
 
       - name: Set up Cachix
         uses: cachix/cachix-action@v14

@@ -4,8 +4,7 @@
   fetchNpmDeps,
   fetchFromGitHub,
   npm-lockfile-fix,
-}:
-let
+}: let
   version = "0.18.0";
 
   src = fetchFromGitHub {
@@ -48,50 +47,50 @@ let
     dontNpmInstall = true;
   };
 in
-buildNpmPackage {
-  pname = "mdts";
-  inherit version src npmDeps;
-  npmDepsFetcherVersion = 2;
+  buildNpmPackage {
+    pname = "mdts";
+    inherit version src npmDeps;
+    npmDepsFetcherVersion = 2;
 
-  postPatch = ''
-    cp ${npmDeps}/package-lock.json package-lock.json
-  '';
+    postPatch = ''
+      cp ${npmDeps}/package-lock.json package-lock.json
+    '';
 
-  buildPhase = ''
-    runHook preBuild
+    buildPhase = ''
+      runHook preBuild
 
-    # Build backend TypeScript
-    node_modules/.bin/tsc
-    cp -R public/. dist/server/public
+      # Build backend TypeScript
+      node_modules/.bin/tsc
+      cp -R public/. dist/server/public
 
-    # Copy pre-built frontend
-    mkdir -p dist/frontend
-    cp -r ${frontend}/* dist/frontend/
+      # Copy pre-built frontend
+      mkdir -p dist/frontend
+      cp -r ${frontend}/* dist/frontend/
 
-    runHook postBuild
-  '';
+      runHook postBuild
+    '';
 
-  dontNpmInstall = true;
+    dontNpmInstall = true;
 
-  installPhase = ''
-    runHook preInstall
+    installPhase = ''
+      runHook preInstall
 
-    mkdir -p $out/lib/node_modules/mdts
-    cp -r dist $out/lib/node_modules/mdts/
-    cp -r bin $out/lib/node_modules/mdts/
-    cp -r node_modules $out/lib/node_modules/mdts/
-    cp package.json $out/lib/node_modules/mdts/
+      mkdir -p $out/lib/node_modules/mdts
+      cp -r dist $out/lib/node_modules/mdts/
+      cp -r bin $out/lib/node_modules/mdts/
+      cp -r node_modules $out/lib/node_modules/mdts/
+      cp package.json $out/lib/node_modules/mdts/
 
-    mkdir -p $out/bin
-    ln -s $out/lib/node_modules/mdts/bin/mdts $out/bin/mdts
+      mkdir -p $out/bin
+      ln -s $out/lib/node_modules/mdts/bin/mdts $out/bin/mdts
 
-    runHook postInstall
-  '';
+      runHook postInstall
+    '';
 
-  meta = with lib; {
-    description = "A zero-configuration CLI tool for previewing local Markdown files in a browser";
-    homepage = "https://github.com/unhappychoice/mdts";
-    license = licenses.mit;
-    mainProgram = "mdts";
-  };
-}
+    meta = with lib; {
+      description = "A zero-configuration CLI tool for previewing local Markdown files in a browser";
+      homepage = "https://github.com/unhappychoice/mdts";
+      license = licenses.mit;
+      mainProgram = "mdts";
+    };
+  }

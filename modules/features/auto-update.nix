@@ -10,7 +10,7 @@
         }
         {
           name = "local";
-          url = "${config.users.users.justin.home}/.local/share/sonntag-nix";
+          url = "${config.users.users.${config.system.primaryUser}.home}/.local/share/sonntag-nix";
           poller.period = 2;
         }
       ];

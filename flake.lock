@@ -80,13 +80,13 @@
       "locked": {
         "lastModified": 1796945209,
         "narHash": "sha256-54qvjZHJ8BigDPp46fptYq1o6zelwOd2k1bHaE501ew=",
-        "owner": "vic",
+        "owner": "denful",
         "repo": "den",
         "rev": "5a67e48a6b7460ef27f6afc8cd57035a55ec8ab1",
         "type": "github"
       },
       "original": {
-        "owner": "vic",
+        "owner": "denful",
         "repo": "den",
         "type": "github"
       }
@@ -180,21 +180,6 @@
       "original": {
         "type": "git",
         "url": "ssh://git@github.com/sonntag/git-ent-cli"
-      }
-    },
-    "flake-aspects": {
-      "locked": {
-        "lastModified": 1788209328,
-        "narHash": "sha256-LTU8Ea+VbDtPtOFOAufZHe+cW1ISdEt96Au0+cIUZ4Y=",
-        "owner": "vic",
-        "repo": "flake-aspects",
-        "rev": "e5bbf7be955e8289d545c783673808b18d48c780",
-        "type": "github"
-      },
-      "original": {
-        "owner": "vic",
-        "repo": "flake-aspects",
-        "type": "github"
       }
     },
     "flake-compat": {
@@ -760,7 +745,6 @@
         "den-diagram": "den-diagram",
         "determinate": "determinate",
         "ent": "ent",
-        "flake-aspects": "flake-aspects",
         "flake-parts": "flake-parts_2",
         "helix": "helix",
         "home-manager": "home-manager",

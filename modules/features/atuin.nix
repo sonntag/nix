@@ -1,6 +1,6 @@
 {
-    den.aspects.atuin.homeManager.programs.atuin = {
-        enable = true;
-        enableFishIntegration = true;
-    };
+  den.aspects.atuin.homeManager.programs.atuin = {
+    enable = true;
+    enableFishIntegration = true;
+  };
 }

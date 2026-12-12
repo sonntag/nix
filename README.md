@@ -169,6 +169,17 @@ nix run path:.#nixible:justin@x86_64-linux
 Ordinary Home Manager and nix-darwin rebuilds never invoke Nixible. The current
 checkout and installer tasks remain safe to rerun because they are idempotent.
 
+## CI
+
+`Check` runs on pull requests and pushes to `main`. It checks formatting and
+evaluates a sample Mac in a flake that extends this one
+(`modules/flake/consumer-check.nix`), which fails if a feature reaches a host that
+didn't include it.
+
+The `ent` input is a private repository, so the workflows need a read-only deploy
+key for `sonntag/git-ent-cli`, stored in this repository as the `ENT_DEPLOY_KEY`
+Actions secret.
+
 ## Configuration diagram
 
 Generate a Rosé Pine-themed diagram of the Den aspects that resolve into the

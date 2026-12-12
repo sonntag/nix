@@ -337,13 +337,8 @@ create_machine_config() {
 
   if [ "$kind" = darwin ]; then
     cat > "$registration_file" <<EOF
-{inputs, ...}: {
-  den.hosts.$system.$name = {
-    users.$user_name = {};
-    instantiate = args: inputs.darwin.lib.darwinSystem (args // {
-      specialArgs = (args.specialArgs or {}) // {inherit inputs;};
-    });
-  };
+{
+  den.hosts.$system.$name.users.$user_name = {};
 }
 EOF
     cat > "$aspect_file" <<EOF
@@ -356,19 +351,13 @@ EOF
       den.aspects.personal
     ];
 
-    darwin.nix-homebrew.user = "$user_name";
   };
 }
 EOF
   else
     cat > "$registration_file" <<EOF
-{inputs, ...}: {
-  den.hosts.$system.$name = {
-    users.$user_name = {};
-    instantiate = args: inputs.nixpkgs.lib.nixosSystem (args // {
-      specialArgs = (args.specialArgs or {}) // {inherit inputs;};
-    });
-  };
+{
+  den.hosts.$system.$name.users.$user_name = {};
 }
 EOF
     if [ -r /etc/nixos/hardware-configuration.nix ]; then

@@ -8,6 +8,5 @@
       den.aspects.macwhisper
       den.aspects.voiceink
     ];
-    darwin.nix-homebrew.user = "justin";
   };
 }
