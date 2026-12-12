@@ -175,26 +175,41 @@ and `modules/flake`. A flake that imports it behaves as if those files were its
 own: `den.default` applies to its hosts, `den.aspects.*` can be included or
 extended, and the packages in `pkgs/` are available through the overlay.
 
+Only `sonntag-nix` has to be an input. Declare the inputs whose versions the
+extending flake should own, and make this flake's copies follow them:
+
 ```nix
 # flake.nix
 inputs = {
-  sonntag-nix.url = "github:sonntag/nix";
-  nixpkgs.follows = "sonntag-nix/nixpkgs";
-  den.follows = "sonntag-nix/den";
-  flake-parts.follows = "sonntag-nix/flake-parts";
-  import-tree.follows = "sonntag-nix/import-tree";
-  darwin.follows = "sonntag-nix/darwin";
-  home-manager.follows = "sonntag-nix/home-manager";
+  nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  home-manager = {
+    url = "github:nix-community/home-manager";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  sonntag-nix = {
+    url = "github:sonntag/nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.home-manager.follows = "home-manager";
+  };
 };
 
 # Shared modules read their dependencies from `inputs`, so merge this flake's
 # inputs underneath your own. Yours must be on the right so that `self` and
-# any input you declare with the same name win.
-outputs = inputs:
-  inputs.flake-parts.lib.mkFlake {
-    inputs = inputs.sonntag-nix.inputs // inputs;
-  } (inputs.import-tree ./modules);
+# any input you declare with the same name win. flake-parts and import-tree
+# are used before the merge, so take them from the merged set.
+outputs = inputs: let
+  merged = inputs.sonntag-nix.inputs // inputs;
+in
+  merged.flake-parts.lib.mkFlake {inputs = merged;} (merged.import-tree ./modules);
 ```
+
+An override reaches this flake's own inputs too: those that follow `nixpkgs`
+here (home-manager, nix-darwin, sops-nix, ...) use the extending flake's nixpkgs.
+helix and Determinate's Nix keep their own nixpkgs on purpose. Every input you
+don't override, such as helix or ent, comes from this flake's lock file through
+the merge. Overridden inputs are versions this flake was not tested with, so a
+lock update in the extending flake can break a shared module.
 
 ```nix
 # modules/sonntag.nix
@@ -215,8 +230,12 @@ outputs = inputs:
 ```
 
 To try local changes before pushing them, pass
-`--override-input sonntag-nix path:$HOME/.local/share/sonntag-nix` when building.
+`--override-input sonntag-nix git+file://$HOME/.local/share/sonntag-nix` when
+building. This includes uncommitted changes to tracked files; new files must be
+staged first. (A `path:` URL fails here because it tries to copy the Git
+fsmonitor socket.)
 
 Because the inputs are merged by name, an input you declare yourself replaces
-the one pinned here for every shared module that uses it. Give unrelated inputs
-names that don't collide with this flake's.
+the one pinned here for every shared module that uses it, whether or not this
+flake's copy follows it. Give unrelated inputs names that don't collide with
+this flake's.
