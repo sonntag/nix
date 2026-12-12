@@ -74,6 +74,10 @@ nixctl gc
 nixctl gc --dry-run
 ```
 
+`wrath` removes system generations older than 30 days every Sunday
+(`expire-generations`). Determinate Nix then frees the store space itself when the
+disk runs low.
+
 The old `drb`, `drs`, and `flakeup` helpers have been replaced by `nixctl build`,
 `nixctl switch`, and `nixctl update` respectively.
 
