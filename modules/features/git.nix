@@ -2,7 +2,7 @@
   den.aspects.git.homeManager = {lib, ...}: {
     programs.git = with lib; {
       enable = true;
-      signing.format = null;
+      signing.format = mkDefault null;
       settings.user = {
         name = "Justin Sonntag";
         email = mkDefault "justin.sonntag@gmail.com";
