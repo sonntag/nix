@@ -1,7 +1,16 @@
-let
+{den, ...}: let
   pkgsOverlay = import ../../overlays;
 in {
-  den.default.darwin = {inputs, ...}: {
+  den.default.darwin = {
+    config,
+    inputs,
+    lib,
+    ...
+  }: {
+    includes = [
+      den.batteries.hostname
+    ];
+
     imports = [
       inputs.determinate.darwinModules.default
       inputs.comin.darwinModules.comin
@@ -11,6 +20,12 @@ in {
     system.stateVersion = 6;
     nixpkgs.hostPlatform = "aarch64-darwin";
     nixpkgs.overlays = [pkgsOverlay];
+
+    # macOS keeps `ComputerName` (the friendly name shown in Finder, AirDrop, and
+    # Sharing) separate from `HostName`/`LocalHostName`. Only the latter two follow
+    # `networking.hostName`, so without this a renamed host keeps whatever display
+    # name macOS was originally set up with.
+    networking.computerName = lib.mkDefault config.networking.hostName;
 
     home-manager = {
       useGlobalPkgs = true;
