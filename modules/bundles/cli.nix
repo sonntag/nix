@@ -29,11 +29,5 @@
     man
     nixctl
     utils
-
-    # Agents
-    claude-code
-    mcp
-    pi-coding-agent
-    playwright-mcp
   ];
 }
