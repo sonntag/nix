@@ -10,17 +10,14 @@
     ghostty
     starship
     tmux
-    zellij
 
     # Editors
-    helix
     nvim
 
     # Version control
     difftastic
     ent
     git
-    jj
     lazygit
 
     # Tools
