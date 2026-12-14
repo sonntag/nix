@@ -3,7 +3,6 @@
   den.aspects.personal = {
     includes = with den.aspects; [
       github-ssh
-      homebrew
       mac-apps
       nix-homebrew
     ];

@@ -1,10 +1,7 @@
-{den, ...}: {
+{
   # The app itself, for Macs. `ghostty` below holds the settings, plus the
   # terminfo entry that Linux machines need when reached over SSH.
-  den.aspects.ghostty-app = {
-    includes = [den.aspects.homebrew];
-    darwin.homebrew.casks = ["ghostty"];
-  };
+  den.aspects.ghostty-app.darwin.homebrew.casks = ["ghostty"];
 
   den.aspects.ghostty.homeManager = {
     lib,
