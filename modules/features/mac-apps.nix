@@ -3,7 +3,6 @@
     casks = [
       "1password"
       "1password-cli"
-      "arc"
       "claude"
       "discord"
       "font-libron"
