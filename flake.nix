@@ -24,13 +24,9 @@
     # Main package repository
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
-    determinate = {
-      url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
-      # inputs.nixpkgs.follows = "nixpkgs";
-      # inputs.nix.inputs.nixpkgs.follows = "nixpkgs";
-    };
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
 
-    import-tree.url = "github:vic/import-tree";
+    import-tree.url = "github:denful/import-tree";
     den.url = "github:denful/den";
     den-diagram.url = "github:denful/den-diagram";
 
