@@ -9,14 +9,6 @@
     ];
 
     darwin.homebrew = {
-      # Homebrew is fully declared on personal hosts: remove anything that isn't.
-      onActivation = {
-        cleanup = "zap";
-        extraFlags = [
-          "--force-cleanup"
-        ];
-      };
-
       casks = [
         "1password"
         "1password-cli"
