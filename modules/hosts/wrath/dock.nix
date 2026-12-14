@@ -13,12 +13,14 @@
     system.defaults.dock = {
       persistent-apps = [
         "/System/Applications/Messages.app"
-        "/Applications/Arc.app"
+        "/Applications/Yab.app"
+        "/Applications/Discord.app"
         "/Applications/Spark Desktop.app"
         "/Applications/Things3.app"
         "/Applications/Obsidian.app"
         "/System/Applications/Calendar.app"
         "/Applications/Ghostty.app"
+        "/Applications/Rex.app"
         "/Applications/ChatGPT.app"
       ];
       persistent-others = [
