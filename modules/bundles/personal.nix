@@ -18,14 +18,20 @@
       };
 
       casks = [
+        "1password"
+        "1password-cli"
         "chatgpt"
+        "claude"
+        "discord"
         "dropbox"
+        "gifox"
+        "helium-browser"
         "little-snitch"
         "logseq"
-        "obsidian"
         "readdle-spark"
         "thebrowsercompany-dia"
         "whatsapp"
+        "xnapper"
         "zen"
         "zoom"
 
@@ -46,7 +52,21 @@
 
       masApps = {
         DaisyDisk = 411643860;
+        Safari1Password = 1569813296;
         Screens = 1663047912;
+        Things = 904280696;
+
+        Keynote = 361285480;
+        Numbers = 361304891;
+        Pages = 361309726;
+
+        # Apple Creator Studio
+        Compressor = 6746516157;
+        FinalCutPro = 1631624924;
+        LogicPro = 1615087040;
+        MainStage = 6746637089;
+        Motion = 6746637149;
+        PixelmatorPro = 6746662575;
       };
     };
   };
