@@ -1,16 +1,14 @@
 {den, ...}: let
   pkgsOverlay = import ../../overlays;
 in {
+  den.default.includes = [den.batteries.hostname];
+
   den.default.darwin = {
     config,
     inputs,
     lib,
     ...
   }: {
-    includes = [
-      den.batteries.hostname
-    ];
-
     imports = [
       inputs.determinate.darwinModules.default
       inputs.comin.darwinModules.comin
