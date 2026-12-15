@@ -70,31 +70,26 @@
         #unbind z
         #bind -r Space resize-pane -Z
 
-        # nvim-tmux-navigator
-
         # Smart pane switching with awareness of Vim splits.
         # See: https://github.com/christoomey/vim-tmux-navigator
 
-        # decide whether we're in a Vim process
-        is_vim="ps -o state= -o comm= -t '#{pane_tty}' \
-            | grep -iqE '^[^TXZ ]+ +(\\S+\\/)?g?(view|n?vim?x?)(diff)?$'"
+        # decide whether we're in a Vim process: nvim sets the @pane-is-vim pane
+        # option on startup and clears it on exit (see autocommands.lua in the
+        # nvim repo). This works even when nvim isn't on the pane's tty, e.g.
+        # inside devenv, which wraps the shell in its own pty.
+        is_vim='#{@pane-is-vim}'
 
-        bind-key -n 'C-h' if-shell "$is_vim" 'send-keys C-h' 'select-pane -L'
-        bind-key -n 'C-j' if-shell "$is_vim" 'send-keys C-j' 'select-pane -D'
-        bind-key -n 'C-k' if-shell "$is_vim" 'send-keys C-k' 'select-pane -U'
-        bind-key -n 'C-l' if-shell "$is_vim" 'send-keys C-l' 'select-pane -R'
+        bind-key -n 'C-h' if-shell -F "$is_vim" 'send-keys C-h' 'select-pane -L'
+        bind-key -n 'C-j' if-shell -F "$is_vim" 'send-keys C-j' 'select-pane -D'
+        bind-key -n 'C-k' if-shell -F "$is_vim" 'send-keys C-k' 'select-pane -U'
+        bind-key -n 'C-l' if-shell -F "$is_vim" 'send-keys C-l' 'select-pane -R'
+        bind-key -n 'C-\' if-shell -F "$is_vim" 'send-keys C-\\' 'select-pane -l'
+        bind-key -n 'C-Space' if-shell -F "$is_vim" 'send-keys C-Space' 'select-pane -t:.+'
 
-        tmux_version='$(tmux -V | sed -En "s/^tmux ([0-9]+(.[0-9]+)?).*/\1/p")'
-
-        if-shell -b '[ "$(echo "$tmux_version < 3.0" | bc)" = 1 ]' \
-            "bind-key -n 'C-\\' if-shell \"$is_vim\" 'send-keys C-\\'  'select-pane -l'"
-        if-shell -b '[ "$(echo "$tmux_version >= 3.0" | bc)" = 1 ]' \
-            "bind-key -n 'C-\\' if-shell \"$is_vim\" 'send-keys C-\\\\'  'select-pane -l'"
-
-        bind-key -n 'C-Space' if-shell "$is_vim" 'send-keys C-Space' 'select-pane -t:.+'
-
-        # Debug: show the processes on the current pane's tty and the is_vim result
-        bind-key V run-shell "ps -o state= -o comm= -t '#{pane_tty}'; if $is_vim; then echo 'is_vim: true'; else echo 'is_vim: false'; fi"
+        # Toggle @pane-is-vim manually (e.g. if nvim crashed and left it set)
+        bind-key V if-shell -F "$is_vim" \
+            'set-option -pu @pane-is-vim ; display "pane-is-vim: off"' \
+            'set-option -p @pane-is-vim 1 ; display "pane-is-vim: on"'
 
         bind-key -T copy-mode-vi 'C-h' select-pane -L
         bind-key -T copy-mode-vi 'C-j' select-pane -D
@@ -139,7 +134,6 @@
         #   '';
         # }
         tmuxPlugins.resurrect
-        # tmuxPlugins.vim-tmux-navigator
       ];
     };
   };
