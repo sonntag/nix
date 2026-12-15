@@ -3,6 +3,7 @@
   # README.
   packages = [
     pkgs.age
+    pkgs.git
     pkgs.sops
   ];
 
