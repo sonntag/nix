@@ -1,22 +1,41 @@
 {
-  # Determinate Nixd collects garbage when disk space runs low, but it leaves old
-  # system generations alone, and each one keeps everything it uses alive. Remove
-  # those weekly and leave the store itself to Determinate.
+  # The flake is in git with a lock file, so any old system can be rebuilt. Keep
+  # only a short history: remove generations older than a week and collect the
+  # store garbage they leave behind. Determinate Nixd still collects garbage on
+  # its own when disk space runs low.
   den.aspects.expire-generations.darwin = {
     config,
     lib,
+    pkgs,
     ...
-  }: {
+  }: let
+    nix = lib.getExe' config.nix.package "nix";
+    nh = config.programs.nh;
+  in {
     launchd.daemons.expire-generations = {
-      command = lib.escapeShellArgs [
-        (lib.getExe' config.nix.package "nix")
-        "profile"
-        "wipe-history"
-        "--profile"
-        "/nix/var/nix/profiles/system"
-        "--older-than"
-        "30d"
-      ];
+      command =
+        if nh.enable
+        then
+          # `nh clean all` also expires Home Manager profiles and stale gcroots
+          # (including direnv's), keeping at least 3 generations of each profile.
+          lib.escapeShellArgs [
+            (lib.getExe nh.package)
+            "clean"
+            "all"
+            "--keep-since"
+            "7d"
+            "--keep"
+            "3"
+          ]
+        else
+          # `nix profile wipe-history` can't keep a minimum number of generations.
+          toString (pkgs.writeShellScript "expire-generations" ''
+            set -eu
+            ${nix} profile wipe-history --profile /nix/var/nix/profiles/system --older-than 7d
+            ${nix} store gc
+          '');
+      # nh calls nix itself.
+      path = lib.optional nh.enable config.nix.package;
       serviceConfig = {
         ProcessType = "Background";
         RunAtLoad = false;
