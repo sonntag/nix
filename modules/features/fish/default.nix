@@ -82,17 +82,45 @@
           # Disable welcome message
           set fish_greeting
 
-          # Re-source config.fish when a home-manager switch changes it, so
-          # open shells pick up new aliases, functions and store paths.
-          set -g __hm_fish_config (path resolve ~/.config/fish/config.fish)
-          function __hm_reload_fish_config --on-event fish_prompt
-            set -l current (path resolve ~/.config/fish/config.fish)
-            if test "$current" != "$__hm_fish_config"
-              set -g __hm_fish_config $current
-              # config.fish only runs once per shell unless this guard is cleared.
-              set -e __fish_home_manager_config_sourced
-              source ~/.config/fish/config.fish
+          # Re-source the nix-darwin and home-manager fish config when a switch
+          # changes it, so open shells pick up new env vars, aliases, functions
+          # and store paths. Each generated file guards against being sourced
+          # twice, so those guards have to be cleared first.
+          function __nix_fish_config_files
+            path resolve /etc/fish/nixos-env-preinit.fish /etc/fish/config.fish ~/.config/fish/config.fish
+          end
+          set -g __nix_fish_config_state (__nix_fish_config_files)
+
+          function __nix_reload_fish_config --on-event fish_prompt
+            set -l current (__nix_fish_config_files)
+            test "$current" = "$__nix_fish_config_state"; and return
+            set -g __nix_fish_config_state $current
+
+            # nix-darwin system environment. The preinit file only runs at
+            # startup (and erases fish_function_path), so source the
+            # set-environment script it points at directly. It sets PATH from
+            # scratch, so the home-manager vars below are re-applied on top.
+            set -l set_env (string match -rg 'fenv source (\S+)' < /etc/fish/nixos-env-preinit.fish)
+            if test -n "$set_env"
+              set -e __NIX_DARWIN_SET_ENVIRONMENT_DONE
+              set -p fish_function_path ${pkgs.fishPlugins.foreign-env}/share/fish/vendor_functions.d
+              fenv source $set_env >/dev/null
+              set -e fish_function_path[1]
             end
+
+            # nix-darwin /etc/fish/config.fish (programs.fish.*Init, aliases).
+            set -e __fish_nix_darwin_general_config_sourced
+            set -e __fish_nix_darwin_login_config_sourced
+            set -e __fish_nix_darwin_interactive_config_sourced
+            source /etc/fish/config.fish
+
+            # home-manager config.fish. The direnv hook is wrapped in
+            # `if not functions -q __direnv_export_eval`, so erase the old hook
+            # or it keeps calling a direnv that may have been garbage collected.
+            functions -e __direnv_export_eval __direnv_export_eval_2 __direnv_cd_hook __direnv_update_fish_complete_path
+            set -e __HM_SESS_VARS_SOURCED
+            set -e __fish_home_manager_config_sourced
+            source ~/.config/fish/config.fish
           end
         '';
     };
